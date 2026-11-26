@@ -1,0 +1,8 @@
+name: review
+description: Post a focused review of a pull request.
+trigger:
+  contexts: [pull_request]
+workspace: readonly
+steps:
+  - { id: review, agent: pr-reviewer }
+  - { id: publish, type: post_review, from: review }

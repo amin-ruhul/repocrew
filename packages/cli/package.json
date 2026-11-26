@@ -1,0 +1,25 @@
+{
+  "name": "repocrew",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Run AI agent pipelines in your own GitHub Actions",
+  "bin": {
+    "repocrew": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@repocrew/core": "workspace:*",
+    "@repocrew/engines": "workspace:*",
+    "@clack/prompts": "^0.11.0",
+    "commander": "^14.0.0",
+    "execa": "^9.6.0",
+    "zod": "^4.1.0",
+    "yaml": "^2.8.0"
+  }
+}

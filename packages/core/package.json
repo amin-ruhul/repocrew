@@ -1,0 +1,12 @@
+{
+  "name": "@repocrew/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "zod": "^4.1.0",
+    "yaml": "^2.8.0",
+    "gray-matter": "^4.0.3"
+  }
+}

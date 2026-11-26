@@ -1,0 +1,24 @@
+version: 1
+trigger_prefix: /crew
+default_engine: claude
+engines:
+  claude:
+    auth: subscription
+    model: sonnet
+limits:
+  job_timeout_minutes: 60
+  step_timeout_minutes: 20
+  default_max_turns: 30
+  max_review_rounds: 3
+  max_status_comment_chars: 60000
+access:
+  allowed_associations: [OWNER, MEMBER, COLLABORATOR]
+  allow_fork_prs: false
+git:
+  branch_prefix: repocrew/
+  commit_author_name: repocrew[bot]
+  commit_author_email: 41898282+github-actions[bot]@users.noreply.github.com
+pull_request:
+  draft: true
+  labels: [repocrew]
+  link_issue: true

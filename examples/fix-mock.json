@@ -1,0 +1,18 @@
+{
+  "coder": [
+    {
+      "finalText": "```json\n{\"summary\":\"Updated the example greeting.\"}\n```",
+      "edits": { "greeting.txt": "Hello from RepoCrew!\n" }
+    }
+  ],
+  "tester": [
+    {
+      "finalText": "```json\n{\"summary\":\"The example check passed.\",\"verdict\":\"approve\"}\n```"
+    }
+  ],
+  "reviewer": [
+    {
+      "finalText": "```json\n{\"summary\":\"The change matches the example issue.\",\"verdict\":\"approve\"}\n```"
+    }
+  ]
+}

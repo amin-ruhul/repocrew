@@ -1,0 +1,14 @@
+name: docs
+description: Update and review documentation, then open a draft PR.
+trigger:
+  contexts: [issue, pull_request]
+workspace: branch
+steps:
+  - id: write
+    agent: docs-writer
+  - id: review
+    agent: reviewer
+    on_verdict:
+      changes_requested: { goto: write, max_rounds: 2 }
+  - id: publish
+    type: open_pr

@@ -1,0 +1,32 @@
+name: RepoCrew
+description: Run your repository's AI agent pipelines on GitHub Actions.
+inputs:
+  github_token:
+    description: GitHub Actions or installation token with repository write access.
+    default: ${{ github.token }}
+  app_slug:
+    description: GitHub App slug if using an installation token.
+  claude_code_oauth_token:
+    description: The repository owner's Claude Code subscription credential.
+  anthropic_api_key:
+    description: Anthropic API key.
+  cursor_api_key:
+    description: Cursor API key.
+  openai_api_key:
+    description: OpenAI API key.
+  pipeline:
+    description: Pipeline from a manual dispatch.
+  number:
+    description: Issue or pull request number from a manual dispatch.
+  instructions:
+    description: Extra task instructions from a manual dispatch.
+outputs:
+  status:
+    description: Final RepoCrew status.
+  pr_url:
+    description: URL of the pull request, when created.
+  run_id:
+    description: RepoCrew run identifier.
+runs:
+  using: node24
+  main: dist/index.js

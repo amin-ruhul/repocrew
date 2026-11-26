@@ -1,0 +1,6 @@
+AGENTS.md
+SPEC.md
+**/dist/
+coverage/
+pnpm-lock.yaml
+templates/workflow/*.hbs

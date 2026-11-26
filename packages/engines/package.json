@@ -1,0 +1,12 @@
+{
+  "name": "@repocrew/engines",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@repocrew/core": "workspace:*",
+    "execa": "^9.6.0",
+    "zod": "^4.1.0"
+  }
+}

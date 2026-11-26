@@ -1,0 +1,9 @@
+name: peer-review
+description: Combine two independent reviews into one pull request review.
+trigger:
+  contexts: [pull_request]
+workspace: readonly
+steps:
+  - { id: peers, type: parallel, agents: [reviewer-a, reviewer-b] }
+  - { id: combine, agent: judge }
+  - { id: publish, type: post_review, from: combine }

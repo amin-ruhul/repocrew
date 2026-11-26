@@ -1,0 +1,13 @@
+{
+  "name": "@repocrew/action",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@repocrew/core": "workspace:*",
+    "@repocrew/engines": "workspace:*",
+    "@actions/core": "^2.0.0",
+    "@actions/github": "^8.0.0",
+    "execa": "^9.6.0",
+    "zod": "^4.1.0"
+  }
+}

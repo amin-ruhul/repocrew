@@ -1,0 +1,15 @@
+name: triage
+description: Classify an issue and suggest next steps.
+trigger:
+  contexts: [issue]
+workspace: readonly
+steps:
+  - id: assess
+    agent: triage
+  - { id: labels, type: label, from: assess }
+  - id: reply
+    type: comment
+    template: |
+      ### RepoCrew triage
+
+      {{steps.assess.summary}}
