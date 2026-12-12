@@ -66825,6 +66825,19 @@ import { setTimeout as delay } from "node:timers/promises";
 // packages/action/src/branch.ts
 import { mkdtemp as mkdtemp3, mkdir as mkdir5, rm as rm3 } from "node:fs/promises";
 import { join as join5 } from "node:path";
+async function branchRules(api, request2) {
+  const listed = api.rest.repos.getRulesForBranch;
+  try {
+    const data = listed ? (await listed(request2)).data : (await api.request(
+      "GET /repos/{owner}/{repo}/rules/branches/{branch}",
+      request2
+    )).data;
+    return external_exports.array(external_exports.unknown()).parse(data);
+  } catch (error62) {
+    if (errorStatus(error62) !== 404) throw error62;
+    return [];
+  }
+}
 function basicAuth(token) {
   return Buffer.from(`x-access-token:${token}`).toString("base64");
 }
@@ -66893,8 +66906,7 @@ function branchOperations(args) {
     } catch (error62) {
       if (errorStatus(error62) !== 404) throw error62;
     }
-    const rules = await api.rest.repos.getRulesForBranch(request2);
-    if (rules.data.length)
+    if ((await branchRules(api, request2)).length)
       throw new Error(
         "Choose a RepoCrew branch prefix without branch protection rules."
       );

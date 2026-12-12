@@ -268,6 +268,7 @@ steps:
       data: { html_url: "https://github.com/example/test/pull/11", number: 11 },
     }));
     const api = {
+      request: async () => ({ data: [] }),
       rest: {
         repos: {
           get: async () => ({ data: { default_branch: "main" } }),
@@ -275,7 +276,6 @@ steps:
             data: { permission: "write" },
           }),
           getBranch: async () => ({ data: { protected: false } }),
-          getRulesForBranch: async () => ({ data: [] }),
         },
         issues: {
           get: async () => ({
@@ -383,12 +383,12 @@ steps:
     const { rest, comments } = issueComments();
     const allowed = vi.fn(async () => ({ data: { permission: "write" } }));
     const api = {
+      request: async () => ({ data: [] }),
       rest: {
         repos: {
           get: async () => ({ data: { default_branch: "main" } }),
           getCollaboratorPermissionLevel: allowed,
           getBranch: async () => ({ data: { protected: false } }),
-          getRulesForBranch: async () => ({ data: [] }),
         },
         issues: {
           ...rest,

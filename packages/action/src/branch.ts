@@ -10,6 +10,35 @@ export interface Remote {
   push(cwd: string, branch: string): Promise<void>;
   fetchPull?(cwd: string, number: number): Promise<void>;
 }
+// @actions/github bundles an Octokit build that does not expose
+// repos.getRulesForBranch. Ask for the same REST route directly.
+async function branchRules(
+  api: Octokit,
+  request: Repository & { branch: string },
+) {
+  const listed = (
+    api.rest.repos as {
+      getRulesForBranch?: (args: Repository & { branch: string }) => Promise<{
+        data: unknown;
+      }>;
+    }
+  ).getRulesForBranch;
+  try {
+    const data = listed
+      ? (await listed(request)).data
+      : (
+          await api.request(
+            "GET /repos/{owner}/{repo}/rules/branches/{branch}",
+            request,
+          )
+        ).data;
+    return z.array(z.unknown()).parse(data);
+  } catch (error) {
+    if (errorStatus(error) !== 404) throw error;
+    return [];
+  }
+}
+
 export function basicAuth(token: string) {
   return Buffer.from(`x-access-token:${token}`).toString("base64");
 }
@@ -110,8 +139,7 @@ export function branchOperations(args: {
     } catch (error) {
       if (errorStatus(error) !== 404) throw error;
     }
-    const rules = await api.rest.repos.getRulesForBranch(request);
-    if (rules.data.length)
+    if ((await branchRules(api, request)).length)
       throw new Error(
         "Choose a RepoCrew branch prefix without branch protection rules.",
       );
