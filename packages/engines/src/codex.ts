@@ -5,15 +5,20 @@ import { requiredSecrets } from "./secrets.js";
 import type { EngineAdapter, RunOptions } from "./types.js";
 
 // https://developers.openai.com/codex/cli/reference
-export function codexArgs(options: Pick<RunOptions, "model" | "tools">) {
+export function codexArgs(options: Pick<RunOptions, "model">) {
   return [
     "exec",
     "--json",
     "--ephemeral",
     "--skip-git-repo-check",
     "--ignore-user-config",
+    // Codex's own Linux sandbox needs user namespaces, which the locked-down
+    // container (--cap-drop=ALL, no-new-privileges) does not allow, so every
+    // command would fail. The container is the boundary instead: read_only
+    // agents get a read-only workspace mount, and the PreToolUse guard still
+    // checks every command and patch against the preset.
     "--sandbox",
-    options.tools === "read_only" ? "read-only" : "workspace-write",
+    "danger-full-access",
     "-c",
     'approval_policy="never"',
     "-c",

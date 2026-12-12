@@ -64822,6 +64822,9 @@ async function runContainer(id2, args, options2, context3, containerEnv = {}, po
     "LANG=C.UTF-8",
     "--env",
     "SHELL=/bin/bash",
+    // Corepack otherwise waits for a yes/no answer before downloading pnpm or Yarn.
+    "--env",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
     ...Object.entries(containerEnv).flatMap(([key, value]) => [
       "--env",
       `${key}=${value}`
@@ -66311,8 +66314,13 @@ function codexArgs(options2) {
     "--ephemeral",
     "--skip-git-repo-check",
     "--ignore-user-config",
+    // Codex's own Linux sandbox needs user namespaces, which the locked-down
+    // container (--cap-drop=ALL, no-new-privileges) does not allow, so every
+    // command would fail. The container is the boundary instead: read_only
+    // agents get a read-only workspace mount, and the PreToolUse guard still
+    // checks every command and patch against the preset.
     "--sandbox",
-    options2.tools === "read_only" ? "read-only" : "workspace-write",
+    "danger-full-access",
     "-c",
     'approval_policy="never"',
     "-c",

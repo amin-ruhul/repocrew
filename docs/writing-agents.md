@@ -25,7 +25,7 @@ The repository default engine applies when `engine` is omitted. Set `model`, `ma
 | `edit`         | Read and make file edits.                           |
 | `edit_and_run` | Edit and run commands listed in `allowed_commands`. |
 
-Give a shell allowlist specific prefixes such as `pnpm test`. Commands run in the engine container and may depend on tools or dependencies available there. Repository workflow files and environment files are excluded from the agent workspace.
+Give a shell allowlist specific prefixes such as `pnpm test`. Commands run in the engine container. Each step starts without installed dependencies, so an agent that runs tests also needs an install command that respects the lockfile, such as `npm ci` or `pnpm install --frozen-lockfile`. Avoid a bare `npm install` prefix: it would also let the agent add new packages. Repository workflow files and environment files are excluded from the agent workspace.
 
 Use `{{task}}`, `{{instructions}}`, `{{repo.full_name}}`, `{{branch}}`, and values such as `{{steps.plan.summary}}` to supply context. See [writing pipelines](writing-pipelines.md) for the other variables. RepoCrew adds the JSON result contract automatically. Choose `summary` for plain output, `verdict` for review loops, or `review` for inline pull request comments.
 

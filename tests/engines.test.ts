@@ -55,10 +55,10 @@ test("Cursor permissions and Codex sandbox selection follow the preset", async (
     cursorPermissions({ tools: "edit_and_run", allowedCommands: ["npm test"] })
       .permissions.allow,
   ).toContain("Shell(npm:test*)");
-  expect(codexArgs({ tools: "read_only" })).toContain("read-only");
-  expect(codexArgs({ tools: "edit", model: "gpt-5" })).toContain(
-    "workspace-write",
-  );
+  // The container enforces the preset; Codex's own sandbox cannot start inside it.
+  const sandbox = (args: string[]) => args[args.indexOf("--sandbox") + 1];
+  expect(sandbox(codexArgs({}))).toBe("danger-full-access");
+  expect(sandbox(codexArgs({ model: "gpt-5" }))).toBe("danger-full-access");
   expect(
     codexOutput(
       [
@@ -87,4 +87,33 @@ test("Cursor permissions and Codex sandbox selection follow the preset", async (
   }
   expect(allowsCommand("rg --files", "read_only", [])).toBe(true);
   expect(allowsCommand("npm test", "edit", ["npm test"])).toBe(false);
+});
+
+test("coder and tester templates can install locked dependencies before checks", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { parseAgent } = await import("../packages/core/src/index.js");
+  const { allowsCommand } = await import("../packages/engines/src/index.js");
+  for (const name of ["coder", "tester"]) {
+    const agent = parseAgent(
+      await readFile(`templates/agents/${name}.md`, "utf8"),
+    );
+    for (const command of [
+      "npm ci",
+      "pnpm install --frozen-lockfile",
+      "yarn install --frozen-lockfile",
+      "yarn install --immutable",
+      "npm test",
+    ])
+      expect(allowsCommand(command, agent.tools, agent.allowed_commands)).toBe(
+        true,
+      );
+    // Installing a new, unreviewed package stays blocked.
+    expect(
+      allowsCommand(
+        "npm install left-pad",
+        agent.tools,
+        agent.allowed_commands,
+      ),
+    ).toBe(false);
+  }
 });

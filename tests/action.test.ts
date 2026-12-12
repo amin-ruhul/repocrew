@@ -182,6 +182,44 @@ test("init --yes --no-commit --no-secrets generates a valid setup", async () => 
   }
 });
 
+test("init refuses the unpublished placeholder action and writes nothing", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "repocrew-placeholder-"));
+  const originalPath = process.env.PATH;
+  try {
+    git(cwd, "init", "-b", "main");
+    git(cwd, "remote", "add", "origin", "https://github.com/example/test.git");
+    const bin = join(cwd, "bin");
+    await mkdir(bin);
+    await writeFile(
+      join(bin, "gh"),
+      `#!/bin/sh
+    case "$1" in
+      auth) exit 0 ;;
+      repo) printf '%s\\n' '{"nameWithOwner":"example/test","defaultBranchRef":{"name":"main"}}' ;;
+      *) exit 1 ;;
+    esac
+    `,
+      { mode: 0o700 },
+    );
+    process.env.PATH = `${bin}:${originalPath}`;
+    await expect(
+      init(cwd, { yes: true, commit: false, secrets: false }),
+    ).rejects.toThrow("--action-ref");
+    expect(git(cwd, "status", "--short")).not.toContain(".github/");
+    const { renderWorkflow } = await import("../packages/cli/src/files.js");
+    const { parseConfig } = await import("../packages/core/src/index.js");
+    await expect(
+      renderWorkflow(
+        parseConfig("version: 1\ndefault_engine: mock\nengines: {}\n"),
+        [],
+      ),
+    ).rejects.toThrow("not published yet");
+  } finally {
+    process.env.PATH = originalPath;
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
 test("the fix pipeline pushes only a work branch and opens a draft PR linked to the issue", async () => {
   const root = await mkdtemp(join(tmpdir(), "repocrew-fix-"));
   try {

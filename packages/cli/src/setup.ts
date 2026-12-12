@@ -4,6 +4,7 @@ import { confirm, multiselect, select, text } from "@clack/prompts";
 import { z } from "zod";
 import { stringify } from "yaml";
 import {
+  ACTION_REF,
   CONFIG_DIRECTORY,
   configSchema,
   loadProject,
@@ -27,6 +28,7 @@ import type { LoginEngine } from "./auth.js";
 import {
   actionRefSchema,
   diskReader,
+  publishedActionRef,
   renderWorkflow,
   template,
   WORKFLOW_PATH,
@@ -219,6 +221,8 @@ export async function init(cwd: string, flags: InitOptions) {
   const ref = flags.actionRef
     ? actionRefSchema.parse(flags.actionRef)
     : undefined;
+  // Check before any prompt or file write, so a failed init leaves nothing behind.
+  publishedActionRef(ref ?? ACTION_REF);
   const selected = await choosePipelines(flags, ask);
   const engine = await chooseEngines(flags, ask);
   const peers = selected.includes("peer-review")

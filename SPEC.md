@@ -621,9 +621,9 @@ General rules:
 - Install: `npm install -g @openai/codex`.
 - Auth v1: `api_key` only → `printenv OPENAI_API_KEY | codex login --with-api-key`
   (in an isolated `CODEX_HOME` under `$RUNNER_TEMP`).
-- Run: `codex exec --json --model M --sandbox <mode> "<prompt>"` with
-  read_only → `read-only`, edit/edit_and_run → `workspace-write`; write the final message to a
-  file using the CLI's "output last message" option if available.
+- Run: `codex exec --json --model M --sandbox danger-full-access "<prompt>"` inside the engine
+  container. (Codex's own Linux sandbox cannot start in a locked-down container; the container's
+  read-only mount and command guard enforce the tools preset instead.)
 - Experimental (post-v1, behind `auth: chatgpt`): ChatGPT-plan login via a stored `auth.json`
   secret, following OpenAI's "Maintain Codex account auth in CI/CD (advanced)" guide. It needs the
   refreshed `auth.json` persisted after each run and is not for public repos. **Do not build in v1**;

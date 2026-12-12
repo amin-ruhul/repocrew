@@ -15,4 +15,4 @@ Create your Cursor key in your Cursor account settings. [Cursor CLI authenticati
 
 Create an OpenAI API key in your API project for Codex. RepoCrew v1 supports API-key auth for Codex. [Codex authentication](https://developers.openai.com/codex/auth).
 
-GitHub Actions builds a container for each engine used by the pipeline. Each container runs the official CLI and receives only its own provider credential. For a real local run, start Docker and export the selected provider credential in your shell. Use a [mock script](../examples/fix-mock.json) to test without calling an engine.
+GitHub Actions builds a container for each engine used by the pipeline. Each container runs the official CLI and receives only its own provider credential. Codex runs with its own sandbox turned off (`danger-full-access`) because that sandbox cannot start inside the container; the container itself enforces each agent's tools preset. For a real local run, start Docker and export the selected provider credential in your shell. Use a [mock script](../examples/fix-mock.json) to test without calling an engine.

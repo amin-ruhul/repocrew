@@ -3,7 +3,12 @@ import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Config, FileReader, Pipeline } from "@repocrew/core";
-import { ACTION_REF, VERSION, WORKFLOW_PATH } from "@repocrew/core";
+import {
+  ACTION_REF,
+  ACTION_REF_PLACEHOLDER,
+  VERSION,
+  WORKFLOW_PATH,
+} from "@repocrew/core";
 import { requiredSecrets, SECRET_INPUTS } from "@repocrew/engines";
 import { parse, stringify } from "yaml";
 import { z } from "zod";
@@ -32,6 +37,15 @@ export function diskReader(cwd: string): FileReader {
 export const actionRefSchema = z
   .string()
   .regex(/^[\w.-]+\/[\w.-]+(?:\/[\w.-]+)+@[\w./-]+$/);
+
+// A workflow that points at an unpublished action fails on every run, so stop here instead.
+export function publishedActionRef(ref: string) {
+  if (ref.startsWith(ACTION_REF_PLACEHOLDER))
+    throw new Error(
+      "The RepoCrew GitHub Action is not published yet. Pass --action-ref YOUR-NAME/repocrew/packages/action@v1 to init or upgrade, or set ACTION_REF in packages/core/src/constants.ts.",
+    );
+  return ref;
+}
 
 export async function currentActionRef(cwd: string) {
   try {
@@ -120,7 +134,7 @@ export async function renderWorkflow(
       : "",
     trigger_prefix: config.trigger_prefix,
     job_timeout_minutes: String(config.limits.job_timeout_minutes),
-    action_ref: actionRef,
+    action_ref: publishedActionRef(actionRef),
     secret_inputs: secrets
       .map(
         (name) =>

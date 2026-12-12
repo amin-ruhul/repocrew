@@ -106,6 +106,9 @@ export async function runContainer(
     "LANG=C.UTF-8",
     "--env",
     "SHELL=/bin/bash",
+    // Corepack otherwise waits for a yes/no answer before downloading pnpm or Yarn.
+    "--env",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
     ...Object.entries(containerEnv).flatMap(([key, value]) => [
       "--env",
       `${key}=${value}`,
