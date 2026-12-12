@@ -1,7 +1,7 @@
 # Implementation decisions
 
 - Engine processes run in dedicated Docker containers on GitHub's Linux runner so they cannot inherit the action process environment or access its files.
-- The action reference uses the placeholder `OWNER/repocrew` until a publisher is assigned. `init`, `upgrade` and `login` refuse to write a workflow with the placeholder; set `ACTION_REF` in `packages/core/src/constants.ts` before releasing, or pass `--action-ref`.
+- The published action reference is `amin-ruhul/repocrew/packages/action@v1`. `init`, `upgrade` and `login` still refuse a workflow whose ref starts with the `OWNER/` placeholder.
 - Codex runs with `--sandbox danger-full-access` inside the engine container. Codex's Linux sandbox needs user namespaces, which the locked-down container does not allow. The container enforces the preset instead: a read-only workspace mount for `read_only` agents, and the command guard for every shell command and patch.
 - Each agent step starts from a clean copy without `node_modules`. The built-in coder and tester agents may run lockfile installs (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`, `yarn install --immutable`) before checks. Installs stay inside the step's copy and are never committed.
 - A step can declare `when: issue` or `when: pull_request` so a single security pipeline can post the right result in either context.

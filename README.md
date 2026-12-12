@@ -12,13 +12,13 @@ Use Node.js 22 or newer, Git, and GitHub CLI. You need write access to the targe
 4. Open a small test issue and comment `/crew fix`.
 5. Follow the sticky status comment. Review and test the draft PR when it appears.
 
-The npm package and GitHub Action need to be published for the public quick start. To use this checkout with your own published copy of the action, build it and pass the action reference explicitly.
+The GitHub Action is `amin-ruhul/repocrew/packages/action@v1`. `npx repocrew init` uses that action after the `repocrew` package is on npm. To use this checkout directly, build it and pass the action reference explicitly.
 
 ```sh
 pnpm install
 pnpm build
 cd /path/to/target-repo
-node /path/to/repocrew/packages/cli/dist/index.js init --action-ref OWNER/repocrew/packages/action@REF
+node /path/to/repocrew/packages/cli/dist/index.js init --action-ref amin-ruhul/repocrew/packages/action@v1
 ```
 
 ## Built-in pipelines

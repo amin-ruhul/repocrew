@@ -203,7 +203,12 @@ test("init refuses the unpublished placeholder action and writes nothing", async
     );
     process.env.PATH = `${bin}:${originalPath}`;
     await expect(
-      init(cwd, { yes: true, commit: false, secrets: false }),
+      init(cwd, {
+        yes: true,
+        commit: false,
+        secrets: false,
+        actionRef: "OWNER/repocrew/packages/action@v1",
+      }),
     ).rejects.toThrow("--action-ref");
     expect(git(cwd, "status", "--short")).not.toContain(".github/");
     const { renderWorkflow } = await import("../packages/cli/src/files.js");
@@ -212,6 +217,7 @@ test("init refuses the unpublished placeholder action and writes nothing", async
       renderWorkflow(
         parseConfig("version: 1\ndefault_engine: mock\nengines: {}\n"),
         [],
+        "OWNER/repocrew/packages/action@v1",
       ),
     ).rejects.toThrow("not published yet");
   } finally {
